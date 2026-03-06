@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AguaVida - Tu Mascota del Desierto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --sand: #e8c47a;
+    --sand-dark: #c9a04a;
+    --terra: #b5651d;
+    --terra-dark: #8b4513;
+    --sky: #87ceeb;
+    --sky-deep: #4a90d9;
+    --cactus: #4a7c59;
+    --sun: #ffd700;
+    --coin: #ffa500;
+    --bg: #1a0a00;
+    --text: #fff8e7;
+    --accent: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ========== SCREENS ========== */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ========== DESERT BG ========== */
+  .desert-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .sky-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(180deg, #1a3a5c 0%, #2d6a9f 40%, #87ceeb 100%);
+  }
+  .sun {
+    position: absolute;
+    top: 8%; right: 12%;
+    width: 70px; height: 70px;
+    background: radial-gradient(circle, #fff7a1 20%, #ffd700 60%, #ff8c00 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 20px rgba(255,200,0,0.4), 0 0 80px 40px rgba(255,150,0,0.2);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100% { transform: scale(1); box-shadow: 0 0 40px 20px rgba(255,200,0,0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 60px 30px rgba(255,200,0,0.6); }
+  }
+  .sand-layer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 48%;
+    background: linear-gradient(180deg, #e8c47a 0%, #c9a04a 40%, #a0722a 100%);
+  }
+  .sand-dune {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #dab55a 0%, #c9a04a 100%);
+  }
+  .dune1 { width: 500px; height: 120px; bottom: 35%; left: -50px; }
+  .dune2 { width: 400px; height: 100px; bottom: 38%; right: -30px; }
+  .dune3 { width: 300px; height: 80px; bottom: 42%; left: 30%; }
+  .cactus {
+    position: absolute;
+    bottom: 44%;
+    font-size: 60px;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.5));
+  }
+  .cactus1 { left: 5%; font-size: 70px; }
+  .cactus2 { right: 8%; font-size: 50px; }
+  .cactus3 { left: 20%; font-size: 35px; bottom: 47%; }
+  .rock {
+    position: absolute;
+    border-radius: 40% 50% 45% 55%;
+    background: linear-gradient(135deg, #8b7355 0%, #6b5a3e 100%);
+  }
+  .rock1 { width: 60px; height: 40px; bottom: 44%; left: 35%; }
+  .rock2 { width: 40px; height: 28px; bottom: 46%; right: 25%; }
+  .heat-shimmer {
+    position: absolute;
+    bottom: 43%; left: 0; right: 0;
+    height: 30px;
+    background: linear-gradient(180deg, transparent 0%, rgba(255,200,100,0.15) 50%, transparent 100%);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%,100% { opacity: 0.3; transform: scaleX(1); }
+    50% { opacity: 0.8; transform: scaleX(1.02); }
+  }
+
+  /* ========== WELCOME SCREEN ========== */
+  #welcomeScreen .content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 20px;
+  }
+  .game-title {
+    font-family: 'Righteous', cursive;
+    font-size: clamp(2rem, 8vw, 4rem);
+    color: var(--sun);
+    text-shadow: 3px 3px 0 var(--terra-dark), 0 0 30px rgba(255,215,0,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    animation: titleFloat 3s ease-in-out infinite;
+  }
+  @keyframes titleFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .game-subtitle {
+    font-size: 1rem;
+    color: #ffe0a0;
+    margin-bottom: 30px;
+    opacity: 0.9;
+  }
+  .egg-preview {
+    font-size: 80px;
+    animation: eggWobble 2s ease-in-out infinite;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+  }
+  @keyframes eggWobble {
+    0%,100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.05); }
+  }
+  .name-form {
+    background: rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 20px;
+    padding: 24px 32px;
+    backdrop-filter: blur(10px);
+    max-width: 380px;
+    width: 90%;
+  }
+  .name-form h3 {
+    font-family: 'Righteous', cursive;
+    font-size: 1.2rem;
+    color: var(--sun);
+    margin-bottom: 14px;
+  }
+  .name-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,215,0,0.5);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-bottom: 16px;
+  }
+  .name-input:focus { border-color: var(--sun); }
+  .name-input::placeholder { color: rgba(255,255,255,0.4); }
+  .btn-primary {
+    background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+    border: none;
+    border-radius: 14px;
+    padding: 14px 36px;
+    font-family: 'Righteous', cursive;
+    font-size: 1.1rem;
+    color: #3a1a00;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,140,0,0.4);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,140,0,0.6); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ========== MAIN GAME SCREEN ========== */
+  #gameScreen {
+    overflow: hidden;
+  }
+  .game-ui {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+  }
+  .pet-name-display {
+    font-family: 'Righteous', cursive;
+    font-size: 1.1rem;
+    color: var(--sun);
+  }
+  .coins-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,165,0,0.2);
+    border: 1px solid rgba(255,165,0,0.5);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'Righteous', cursive;
+    font-size: 1rem;
+    color: var(--coin);
+  }
+  .level-badge {
+    background: rgba(74,144,217,0.3);
+    border: 1px solid rgba(74,144,217,0.6);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    color: #a0d0ff;
+  }
+
+  .main-area {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+  .pet-zone {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 80px;
+    cursor: pointer;
+    position: relative;
+  }
+  .pet-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s;
+  }
+  .pet-container:hover { transform: scale(1.05); }
+  .pet-emoji {
+    font-size: clamp(60px, 15vw, 100px);
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+    animation: petIdle 2s ease-in-out infinite;
+    transition: font-size 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes petIdle {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-10px) rotate(3deg); }
+  }
+  .pet-level-name {
+    font-family: 'Righteous', cursive;
+    font-size: 0.9rem;
+    color: var(--sun);
+    background: rgba(0,0,0,0.5);
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+  .xp-bar-container {
+    width: 120px;
+    height: 8px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .xp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #22d3ee);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .tap-hint {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+  /* coin popup */
+  .coin-popup {
+    position: absolute;
+    font-family: 'Righteous', cursive;
+    font-size: 1rem;
+    color: #ffd700;
+    pointer-events: none;
+    animation: coinFloat 1.5s forwards;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  }
+  @keyframes coinFloat {
+    0% { opacity:1; transform: translateY(0) scale(1); }
+    100% { opacity:0; transform: translateY(-80px) scale(1.5); }
+  }
+
+  /* side panel */
+  .side-panel {
+    width: 200px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+    border-left: 1px solid rgba(255,215,0,0.15);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+  .side-panel h4 {
+    font-family: 'Righteous', cursive;
+    font-size: 0.8rem;
+    color: var(--sun);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+  }
+
+  /* missions */
+  .mission-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .mission-card:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,215,0,0.4); }
+  .mission-card.completed { border-color: #4ade80; opacity: 0.6; }
+  .mission-card.available { border-color: rgba(74,222,128,0.4); }
+  .mission-icon { font-size: 1.4rem; }
+  .mission-title { font-size: 0.78rem; font-weight: 700; margin: 4px 0 2px; }
+  .mission-desc { font-size: 0.68rem; color: rgba(255,255,255,0.6); line-height: 1.3; }
+  .mission-reward {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--coin);
+    font-weight: 800;
+  }
+  .mission-progress {
+    margin-top: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mission-progress-bar {
+    height: 100%;
+    background: #4ade80;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .claim-btn {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #3a1a00;
+    cursor: pointer;
+    margin-top: 4px;
+    width: 100%;
+  }
+
+  /* bottom nav */
+  .bottom-nav {
+    display: flex;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,215,0,0.2);
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 10px 6px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.7rem;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .nav-btn .nav-icon { font-size: 1.4rem; }
+  .nav-btn.active { color: var(--sun); }
+  .nav-btn:hover { color: var(--text); }
+
+  /* ========== MODAL ========== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: linear-gradient(180deg, #1a2a3a 0%, #0d1a0d 100%);
+    border: 2px solid rgba(255,215,0,0.3);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 420px;
+    width: 92%;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal h2 {
+    font-family: 'Righteous', cursive;
+    color: var(--sun);
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px; right: 16px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  /* ========== SHOP ========== */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .shop-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .shop-item:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+  .shop-item.owned { border-color: #4ade80; opacity: 0.6; }
+  .shop-item.locked { opacity: 0.4; cursor: not-allowed; }
+  .shop-item-icon { font-size: 2rem; margin-bottom: 6px; }
+  .shop-item-name { font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; }
+  .shop-item-desc { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+  .shop-item-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,165,0,0.2);
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--coin);
+  }
+
+  /* ========== SNAKE GAME ========== */
+  #snakeCanvas {
+    display: block;
+    background: #0a1a0a;
+    border: 2px solid rgba(74,222,128,0.4);
+    border-radius: 8px;
+    margin: 0 auto;
+  }
+  .game-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+    gap: 4px;
+    margin: 12px auto 0;
+    width: fit-content;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .ctrl-btn:active { background: rgba(255,255,255,0.25); }
+  .ctrl-up { grid-column: 2; grid-row: 1; }
+  .ctrl-left { grid-column: 1; grid-row: 2; }
+  .ctrl-down { grid-column: 2; grid-row: 2; }
+  .ctrl-right { grid-column: 3; grid-row: 2; }
+
+  /* ========== WATER QUIZ ========== */
+  .quiz-option {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .quiz-option:hover { background: rgba(74,144,217,0.2); border-color: rgba(74,144,217,0.5); }
+  .quiz-option.correct { background: rgba(74,222,128,0.2); border-color: #4ade80; }
+  .quiz-option.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+  .quiz-question {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  /* ========== TAP GAME ========== */
+  .tap-game-area {
+    width: 280px;
+    height: 200px;
+    position: relative;
+    background: rgba(0,0,0,0.3);
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.1);
+    margin: 0 auto;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .water-drop {
+    position: absolute;
+    font-size: 2rem;
+    transition: transform 0.1s;
+    cursor: pointer;
+    animation: dropFloat 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes dropFloat { 0%{transform:translateY(0)} 100%{transform:translateY(-6px)} }
+
+  /* ========== NOTIFICATIONS ========== */
+  .notif {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    border: 1px solid rgba(255,215,0,0.5);
+    border-radius: 14px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    z-index: 200;
+    animation: notifAnim 3s forwards;
+    pointer-events: none;
+    text-align: center;
+    max-width: 280px;
+  }
+  @keyframes notifAnim {
+    0% { opacity:0; transform: translateX(-50%) translateY(-10px); }
+    15% { opacity:1; transform: translateX(-50%) translateY(0); }
+    80% { opacity:1; }
+    100% { opacity:0; transform: translateX(-50%) translateY(-20px); }
+  }
+
+  /* evolution screen */
+  .evolution-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .evolution-overlay.show { display: flex; }
+  .evo-emoji { font-size: 120px; animation: evoSpin 1s ease-out; }
+  @keyframes evoSpin {
+    0% { transform: scale(0) rotate(-180deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .evo-title {
+    font-family: 'Righteous', cursive;
+    font-size: 2rem;
+    color: var(--sun);
+    margin: 20px 0 8px;
+    text-shadow: 0 0 30px rgba(255,215,0,0.8);
+  }
+  .evo-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: particleFly 2s forwards;
+  }
+  @keyframes particleFly {
+    0% { opacity:1; transform: translate(0,0) scale(1); }
+    100% { opacity:0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.3); border-radius: 2px; }
+
+  @media (max-width: 480px) {
+    .side-panel { width: 160px; }
+    .side-panel .mission-desc { display: none; }
+  }
+  @media (max-width: 380px) {
+    .side-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== WELCOME SCREEN ========== -->
+<div id="welcomeScreen" class="screen active">
+  <div class="desert-bg">
+    <div class="sky-layer"></div>
+    <div class="sun"></div>
+    <div class="sand-layer"></div>
+    <div class="sand-dune dune1"></div>
+    <div class="sand-dune dune2"></div>
+    <div class="sand-dune dune3"></div>
+    <div class="cactus cactus1">🌵</div>
+    <div class="cactus cactus2">🌵</div>
+    <div class="cactus cactus3">🌵</div>
+    <div class="rock rock1"></div>
+    <div class="rock rock2"></div>
+    <div class="heat-shimmer"></div>
+  </div>
+  <div class="content">
+    <div class="game-title">🌵 AguaVida 💧</div>
+    <div class="game-subtitle">Cuida el agua · Cría tu lagartija</div>
+    <div class="egg-preview">🥚</div>
+    <div class="name-form">
+      <h3>¿Cómo se llamará tu mascota?</h3>
+      <input class="name-input" id="petNameInput" placeholder="Escribe un nombre..." maxlength="15" />
+      <button class="btn-primary" onclick="startGame()">¡Comenzar Aventura! 🦎</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div id="gameScreen" class="screen">
+  <div class="desert-bg">
+    <div class="sky-layer"></div>
+    <div class="sun" style="width:50px;height:50px;top:5%;right:8%;"></div>
+    <div class="sand-layer"></div>
+    <div class="sand-dune dune1"></div>
+    <div class="sand-dune dune2"></div>
+    <div class="cactus cactus1">🌵</div>
+    <div class="cactus cactus2">🌵</div>
+    <div class="heat-shimmer"></div>
+  </div>
+  <div class="game-ui">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="pet-name-display" id="petNameDisplay">🦎 Lizzy</div>
+      <div class="level-badge" id="levelBadge">Nv.1 Huevo</div>
+      <div class="coins-display">🪙 <span id="coinsDisplay">0</span></div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <!-- PET ZONE -->
+      <div class="pet-zone" id="petZone" onclick="tapPet(event)">
+        <div class="pet-container" id="petContainer">
+          <div class="pet-emoji" id="petEmoji">🥚</div>
+          <div class="pet-level-name" id="petLevelName">Huevo Misterioso</div>
+          <div class="xp-bar-container">
+            <div class="xp-bar" id="xpBar" style="width:0%"></div>
+          </div>
+          <div class="tap-hint">¡Tócame! 👆</div>
+        </div>
+      </div>
+
+      <!-- MISSIONS SIDE PANEL -->
+      <div class="side-panel">
+        <h4>💧 Misiones</h4>
+        <div id="missionsList"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="showTab('home')" id="tab-home">
+        <span class="nav-icon">🏠</span>Inicio
+      </button>
+      <button class="nav-btn" onclick="showTab('missions')" id="tab-missions">
+        <span class="nav-icon">💧</span>Misiones
+      </button>
+      <button class="nav-btn" onclick="showTab('games')" id="tab-games">
+        <span class="nav-icon">🎮</span>Juegos
+      </button>
+      <button class="nav-btn" onclick="showTab('shop')" id="tab-shop">
+        <span class="nav-icon">🛒</span>Tienda
+      </button>
+      <button class="nav-btn" onclick="showTab('pet')" id="tab-pet">
+        <span class="nav-icon">🦎</span>Mascota
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODALS ========== -->
+<!-- Missions Modal -->
+<div class="modal-overlay" id="missionsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('missionsModal')">✕</button>
+    <h2>💧 Misiones de Agua</h2>
+    <div id="missionsModalContent"></div>
+  </div>
+</div>
+
+<!-- Games Modal -->
+<div class="modal-overlay" id="gamesModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('gamesModal')">✕</button>
+    <h2>🎮 Mini Juegos</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div class="shop-item" onclick="openGame('snake')">
+        <div class="shop-item-icon">🐍</div>
+        <div class="shop-item-name">Snake</div>
+        <div class="shop-item-desc">Recolecta gotas de agua</div>
+        <div class="shop-item-price">🏆 Gana monedas</div>
+      </div>
+      <div class="shop-item" onclick="openGame('tap')">
+        <div class="shop-item-icon">💧</div>
+        <div class="shop-item-name">Atrapa Gotas</div>
+        <div class="shop-item-desc">Toca las gotas rápido</div>
+        <div class="shop-item-price">🏆 Gana monedas</div>
+      </div>
+      <div class="shop-item" onclick="openGame('quiz')">
+        <div class="shop-item-icon">🧠</div>
+        <div class="shop-item-name">Quiz del Agua</div>
+        <div class="shop-item-desc">¿Cuánto sabes?</div>
+        <div class="shop-item-price">🏆 Gana monedas</div>
+      </div>
+      <div class="shop-item" onclick="openGame('bucket')">
+        <div class="shop-item-icon">🪣</div>
+        <div class="shop-item-name">Llena el Balde</div>
+        <div class="shop-item-desc">Recoge el agua de lluvia</div>
+        <div class="shop-item-price">🏆 Gana monedas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Snake Game Modal -->
+<div class="modal-overlay" id="snakeModal">
+  <div class="modal" style="max-width:340px;">
+    <button class="modal-close" onclick="closeModal('snakeModal');stopSnake()">✕</button>
+    <h2>🐍 Snake del Agua</h2>
+    <div style="text-align:center;margin-bottom:8px;">
+      <span style="color:var(--coin);font-weight:800;">Puntos: <span id="snakeScore">0</span></span>
+    </div>
+    <canvas id="snakeCanvas" width="280" height="200"></canvas>
+    <div class="game-controls">
+      <button class="ctrl-btn ctrl-up" onclick="changeSnakeDir(0,-1)">▲</button>
+      <button class="ctrl-btn ctrl-left" onclick="changeSnakeDir(-1,0)">◀</button>
+      <button class="ctrl-btn ctrl-down" onclick="changeSnakeDir(0,1)">▼</button>
+      <button class="ctrl-btn ctrl-right" onclick="changeSnakeDir(1,0)">▶</button>
+    </div>
+    <button class="btn-primary" style="margin-top:10px;" onclick="startSnake()">Iniciar / Reiniciar</button>
+  </div>
+</div>
+
+<!-- Tap Game Modal -->
+<div class="modal-overlay" id="tapModal">
+  <div class="modal" style="max-width:340px;">
+    <button class="modal-close" onclick="closeModal('tapModal');stopTapGame()">✕</button>
+    <h2>💧 Atrapa las Gotas</h2>
+    <div style="text-align:center;margin-bottom:8px;">
+      <span style="color:var(--coin);font-weight:800;">Gotas: <span id="tapScore">0</span></span>
+      &nbsp;·&nbsp;
+      <span style="color:#f87171;">Tiempo: <span id="tapTimer">30</span>s</span>
+    </div>
+    <div class="tap-game-area" id="tapArea"></div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="startTapGame()">Iniciar / Reiniciar</button>
+  </div>
+</div>
+
+<!-- Quiz Modal -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal" style="max-width:380px;">
+    <button class="modal-close" onclick="closeModal('quizModal')">✕</button>
+    <h2>🧠 Quiz del Agua</h2>
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<!-- Bucket Game Modal -->
+<div class="modal-overlay" id="bucketModal">
+  <div class="modal" style="max-width:340px;">
+    <button class="modal-close" onclick="closeModal('bucketModal');stopBucket()">✕</button>
+    <h2>🪣 Llena el Balde</h2>
+    <div style="text-align:center;margin-bottom:8px;">
+      <span style="color:var(--coin);font-weight:800;">Agua: <span id="bucketScore">0</span>%</span>
+      &nbsp;·&nbsp;
+      <span style="color:#f87171;">Tiempo: <span id="bucketTimer">20</span>s</span>
+    </div>
+    <canvas id="bucketCanvas" width="280" height="220" style="display:block;margin:0 auto;border-radius:8px;border:2px solid rgba(74,144,217,0.4);background:#0a1020;"></canvas>
+    <p style="text-align:center;font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:6px;">Mueve el ratón / desliza para mover el balde</p>
+    <button class="btn-primary" style="margin-top:10px;" onclick="startBucket()">Iniciar / Reiniciar</button>
+  </div>
+</div>
+
+<!-- Shop Modal -->
+<div class="modal-overlay" id="shopModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('shopModal')">✕</button>
+    <h2>🛒 Tienda</h2>
+    <p style="text-align:center;color:rgba(255,255,255,0.5);font-size:0.8rem;margin-bottom:14px;">
+      🪙 <span id="shopCoins">0</span> monedas disponibles
+    </p>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- Pet Info Modal -->
+<div class="modal-overlay" id="petModal">
+  <div class="modal" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('petModal')">✕</button>
+    <h2>🦎 Tu Mascota</h2>
+    <div style="font-size:80px;margin:16px 0;" id="petModalEmoji">🥚</div>
+    <div style="font-family:'Righteous',cursive;font-size:1.3rem;color:var(--sun);" id="petModalName"></div>
+    <div style="color:rgba(255,255,255,0.6);font-size:0.85rem;margin:8px 0 20px;" id="petModalStage"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;">
+      <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Nivel</div>
+        <div style="font-weight:800;font-size:1.1rem;" id="petModalLevel">1</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Monedas totales</div>
+        <div style="font-weight:800;font-size:1.1rem;color:var(--coin);" id="petModalCoins">0</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">XP Total</div>
+        <div style="font-weight:800;font-size:1.1rem;color:#22d3ee;" id="petModalXP">0</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;">
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);">Misiones</div>
+        <div style="font-weight:800;font-size:1.1rem;color:#4ade80;" id="petModalMissions">0</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;">
+      <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-bottom:8px;">Próxima evolución</div>
+      <div class="xp-bar-container" style="width:100%;height:10px;">
+        <div class="xp-bar" id="petModalXpBar" style="width:0%"></div>
+      </div>
+      <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:4px;" id="petModalXpNeeded"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Evolution Overlay -->
+<div class="evolution-overlay" id="evoOverlay">
+  <div class="evo-particles" id="evoParticles"></div>
+  <div class="evo-emoji" id="evoEmoji">🦎</div>
+  <div class="evo-title">¡EVOLUCIÓN!</div>
+  <div style="color:rgba(255,255,255,0.8);font-size:1rem;" id="evoStageName"></div>
+  <button class="btn-primary" style="margin-top:24px;max-width:200px;" onclick="closeEvo()">¡Increíble! 🎉</button>
+</div>
+
+<script>
+// ===================== GAME STATE =====================
+let state = {
+  petName: 'Lizzy',
+  coins: 0,
+  xp: 0,
+  level: 0, // 0=egg,1=hatching,2=baby,3=juvenile,4=adult,5=elder
+  totalCoins: 0,
+  completedMissions: [],
+  purchases: [],
+  totalMissions: 0,
+  tapCount: 0,
+};
+
+const STAGES = [
+  { emoji:'🥚', name:'Huevo Misterioso', xpNeeded:50, lvlName:'Nv.1 Huevo' },
+  { emoji:'🐣', name:'Recién Nacido', xpNeeded:150, lvlName:'Nv.2 Naciendo' },
+  { emoji:'🦎', name:'Lagartijita', xpNeeded:350, lvlName:'Nv.3 Bebé' },
+  { emoji:'🦎', name:'Lagartija Joven', xpNeeded:700, lvlName:'Nv.4 Joven', large:true },
+  { emoji:'🐊', name:'Lagartija Adulta', xpNeeded:1200, lvlName:'Nv.5 Adulto' },
+  { emoji:'🐉', name:'¡Dragón del Desierto!', xpNeeded:99999, lvlName:'Nv.6 Leyenda' },
+];
+
+const MISSIONS = [
+  { id:'bucket', icon:'🪣', title:'Usa una cubeta', desc:'Pon una cubeta mientras calientas el agua para recolectarla', reward:30, xp:20, type:'confirm' },
+  { id:'shower', icon:'🚿', title:'Ducha corta', desc:'Dúchate en menos de 5 minutos hoy', reward:25, xp:15, type:'confirm' },
+  { id:'tap_off', icon:'🚰', title:'Cierra el grifo', desc:'Cierra el grifo mientras te lavas los dientes', reward:20, xp:12, type:'confirm' },
+  { id:'plants', icon:'🌱', title:'Riega al amanecer', desc:'Riega tus plantas temprano para reducir la evaporación', reward:35, xp:25, type:'confirm' },
+  { id:'full_wash', icon:'👕', title:'Lavado lleno', desc:'Usa la lavadora con carga completa para ahorrar agua', reward:30, xp:18, type:'confirm' },
+  { id:'reuse', icon:'♻️', title:'Reutiliza agua', desc:'Usa el agua de enjuague para limpiar el piso', reward:40, xp:30, type:'confirm' },
+  { id:'leaks', icon:'🔧', title:'Revisa fugas', desc:'Inspecciona todos los grifos de tu casa', reward:45, xp:35, type:'confirm' },
+  { id:'rain', icon:'🌧️', title:'Capta lluvia', desc:'Coloca recipientes para captar agua de lluvia', reward:50, xp:40, type:'confirm' },
+  { id:'snake_win', icon:'🐍', title:'Maestro del Snake', desc:'Consigue 5 puntos en Snake del Agua', reward:60, xp:45, type:'auto' },
+  { id:'tap_game', icon:'💧', title:'Recolector veloz', desc:'Atrapa 10 gotas en Atrapa las Gotas', reward:40, xp:30, type:'auto' },
+  { id:'quiz_win', icon:'🧠', title:'Experto en agua', desc:'Responde 3 preguntas del quiz correctamente', reward:55, xp:40, type:'auto' },
+  { id:'tap100', icon:'👆', title:'Gran tapeador', desc:'Toca a tu mascota 50 veces', reward:35, xp:25, type:'auto' },
+];
+
+const SHOP_ITEMS = [
+  { id:'hat', icon:'🎩', name:'Sombrero de Copa', desc:'Tu lagartija luce elegante', price:80, minLevel:1 },
+  { id:'sunglasses', icon:'😎', name:'Lentes de Sol', desc:'Perfectos para el desierto', price:60, minLevel:1 },
+  { id:'cactus_friend', icon:'🌵', name:'Cactus Amigo', desc:'Un amiguito de plástico', price:100, minLevel:2 },
+  { id:'water_bottle', icon:'💧', name:'Botella Premium', desc:'+10% de XP por toque', price:150, minLevel:2 },
+  { id:'desert_home', icon:'🏜️', name:'Cueva del Desierto', desc:'Un hogar confortable', price:200, minLevel:3 },
+  { id:'crown', icon:'👑', name:'Corona Real', desc:'Para la lagartija más poderosa', price:300, minLevel:4 },
+];
+
+const QUIZ_QUESTIONS = [
+  { q:'¿Cuántos litros de agua se desperdician dejando el grifo abierto 1 minuto?', opts:['2 litros','6 litros','12 litros','20 litros'], ans:2 },
+  { q:'¿Qué acción ahorra más agua al ducharse?', opts:['Cantar menos','Usar agua fría','Reducir el tiempo de ducha','Usar jabón líquido'], ans:2 },
+  { q:'¿En qué momento es mejor regar las plantas?', opts:['Al mediodía','Por la tarde','Al amanecer o al anochecer','No importa'], ans:2 },
+  { q:'¿Cuánta agua usa una lavadora en ciclo medio?', opts:['10 litros','30 litros','60 litros','120 litros'], ans:2 },
+  { q:'¿Qué porcentaje del agua del planeta es apta para beber?', opts:['50%','20%','10%','3%'], ans:3 },
+  { q:'¿Cuántos litros gasta un inodoro con fuga por día?', opts:['5 litros','50 litros','200 litros','500 litros'], ans:2 },
+  { q:'¿Cuál es la forma más eficiente de regar?', opts:['Manguera abierta','Riego por goteo','Cubeta','Aspersor'], ans:1 },
+];
+
+// ===================== INIT =====================
+function startGame() {
+  const input = document.getElementById('petNameInput').value.trim();
+  if (!input) { showNotif('🦎 ¡Ponle un nombre a tu mascota!'); return; }
+  state.petName = input;
+  document.getElementById('welcomeScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.add('active');
+  updateUI();
+  renderMissions();
+  renderMissionsSidebar();
+}
+
+function updateUI() {
+  document.getElementById('petNameDisplay').textContent = `🦎 ${state.petName}`;
+  document.getElementById('coinsDisplay').textContent = state.coins;
+  const stage = STAGES[state.level];
+  let petEmoji = stage.emoji;
+  if(state.level === 3) petEmoji = '🦎'; // bigger handled by CSS
+  document.getElementById('petEmoji').textContent = petEmoji;
+  if(state.level >= 3) document.getElementById('petEmoji').style.fontSize = state.level === 3 ? '90px' : state.level >= 4 ? '110px' : '80px';
+  document.getElementById('petLevelName').textContent = stage.name;
+  document.getElementById('levelBadge').textContent = stage.lvlName;
+  const prevXP = state.level > 0 ? STAGES[state.level-1].xpNeeded : 0;
+  const needed = STAGES[state.level].xpNeeded;
+  const prog = Math.min(100, ((state.xp - prevXP) / (needed - prevXP)) * 100);
+  document.getElementById('xpBar').style.width = Math.max(0,prog) + '%';
+  checkEvolution();
+}
+
+function checkEvolution() {
+  if(state.level < STAGES.length - 1 && state.xp >= STAGES[state.level].xpNeeded) {
+    state.level++;
+    showEvolution();
+    updateUI();
+  }
+}
+
+function tapPet(e) {
+  state.tapCount++;
+  const xpGain = state.purchases.includes('water_bottle') ? 3 : 2;
+  addXP(xpGain);
+  addCoins(1);
+  // coin popup
+  const zone = document.getElementById('petZone');
+  const rect = zone.getBoundingClientRect();
+  const popup = document.createElement('div');
+  popup.className = 'coin-popup';
+  popup.textContent = '+1🪙';
+  popup.style.left = (e.clientX - rect.left) + 'px';
+  popup.style.top = (e.clientY - rect.top) + 'px';
+  zone.style.position = 'relative';
+  zone.appendChild(popup);
+  setTimeout(() => popup.remove(), 1500);
+  // mission
+  if(state.tapCount >= 50 && !state.completedMissions.includes('tap100_ready')) {
+    state.completedMissions.push('tap100_ready');
+    completeMission('tap100');
+  }
+  updateUI();
+}
+
+function addCoins(n) {
+  state.coins += n;
+  state.totalCoins += n;
+  document.getElementById('coinsDisplay').textContent = state.coins;
+}
+
+function addXP(n) {
+  state.xp += n;
+  updateUI();
+}
+
+// ===================== MISSIONS =====================
+function renderMissionsSidebar() {
+  const list = document.getElementById('missionsList');
+  list.innerHTML = '';
+  MISSIONS.forEach(m => {
+    const done = state.completedMissions.includes(m.id);
+    const ready = state.completedMissions.includes(m.id+'_ready') && !done;
+    const card = document.createElement('div');
+    card.className = 'mission-card ' + (done?'completed':ready?'available':'');
+    card.innerHTML = `
+      <div class="mission-icon">${m.icon}</div>
+      <div class="mission-title">${m.title}</div>
+      <div class="mission-reward">🪙 ${m.reward}</div>
+      ${ready ? `<button class="claim-btn" onclick="claimMission('${m.id}',event)">¡Reclamar!</button>` : done ? '<div style="color:#4ade80;font-size:0.7rem;margin-top:4px;">✓ Completado</div>' : (m.type==='confirm'?`<button class="claim-btn" style="background:rgba(255,255,255,0.1);color:#fff;" onclick="completeMission('${m.id}',event)">Marcar hecho</button>`:'<div style="font-size:0.65rem;color:rgba(255,255,255,0.4);margin-top:4px;">Auto-completar</div>')}
+    `;
+    list.appendChild(card);
+  });
+}
+
+function renderMissions() {
+  const content = document.getElementById('missionsModalContent');
+  content.innerHTML = '';
+  MISSIONS.forEach(m => {
+    const done = state.completedMissions.includes(m.id);
+    const ready = state.completedMissions.includes(m.id+'_ready') && !done;
+    const card = document.createElement('div');
+    card.className = 'mission-card ' + (done?'completed':ready?'available':'');
+    card.style.marginBottom = '10px';
+    card.innerHTML = `
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div class="mission-icon">${m.icon}</div>
+        <div style="flex:1">
+          <div class="mission-title">${m.title}</div>
+          <div class="mission-desc">${m.desc}</div>
+          <div class="mission-reward">🪙 ${m.reward} &nbsp; ✨ ${m.xp} XP</div>
+        </div>
+      </div>
+      ${ready ? `<button class="claim-btn" onclick="claimMission('${m.id}',event)">🎉 ¡Reclamar!</button>` : done ? '<div style="color:#4ade80;font-size:0.75rem;margin-top:6px;text-align:center;">✓ ¡Completado!</div>' : (m.type==='confirm'?`<button class="claim-btn" style="background:rgba(255,255,255,0.1);color:#fff;margin-top:6px;" onclick="completeMission('${m.id}',event)">✓ Marcar como hecho</button>`:'<div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-top:6px;text-align:center;">Se completa automáticamente</div>')}
+    `;
+    content.appendChild(card);
+  });
+}
+
+function completeMission(id, e) {
+  if(e) e.stopPropagation();
+  if(state.completedMissions.includes(id)) return;
+  if(!state.completedMissions.includes(id+'_ready')) state.completedMissions.push(id+'_ready');
+  claimMission(id, e);
+}
+
+function claimMission(id, e) {
+  if(e) e.stopPropagation();
+  if(state.completedMissions.includes(id)) return;
+  const m = MISSIONS.find(x=>x.id===id);
+  if(!m) return;
+  state.completedMissions.push(id);
+  state.totalMissions++;
+  addCoins(m.reward);
+  addXP(m.xp);
+  showNotif(`✅ "${m.title}" completada! +${m.reward}🪙 +${m.xp}XP`);
+  renderMissions();
+  renderMissionsSidebar();
+  updateUI();
+}
+
+// ===================== SHOP =====================
+function renderShop() {
+  document.getElementById('shopCoins').textContent = state.coins;
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const owned = state.purchases.includes(item.id);
+    const locked = state.level < item.minLevel;
+    const div = document.createElement('div');
+    div.className = 'shop-item ' + (owned?'owned':locked?'locked':'');
+    div.innerHTML = `
+      <div class="shop-item-icon">${item.icon}</div>
+      <div class="shop-item-name">${item.name}</div>
+      <div class="shop-item-desc">${item.desc}</div>
+      <div class="shop-item-price">🪙 ${item.price}</div>
+      ${owned?'<div style="color:#4ade80;font-size:0.7rem;margin-top:4px;">✓ Comprado</div>':locked?`<div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-top:4px;">🔒 Nivel ${item.minLevel}</div>`:''}
+    `;
+    if(!owned && !locked) div.onclick = () => buyItem(item);
+    grid.appendChild(div);
+  });
+}
+
+function buyItem(item) {
+  if(state.coins < item.price) { showNotif('💸 ¡No tienes suficientes monedas!'); return; }
+  if(state.purchases.includes(item.id)) return;
+  state.coins -= item.price;
+  state.purchases.push(item.id);
+  document.getElementById('coinsDisplay').textContent = state.coins;
+  showNotif(`🎉 ¡Compraste ${item.icon} ${item.name}!`);
+  addXP(10);
+  renderShop();
+}
+
+// ===================== TABS =====================
+function showTab(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='missions') { openModal('missionsModal'); renderMissions(); }
+  else if(tab==='games') { openModal('gamesModal'); }
+  else if(tab==='shop') { openModal('shopModal'); renderShop(); }
+  else if(tab==='pet') { openModal('petModal'); updatePetModal(); }
+  else closeAllModals();
+}
+
+function updatePetModal() {
+  const s = STAGES[state.level];
+  document.getElementById('petModalEmoji').textContent = s.emoji;
+  document.getElementById('petModalName').textContent = state.petName;
+  document.getElementById('petModalStage').textContent = s.name;
+  document.getElementById('petModalLevel').textContent = state.level + 1;
+  document.getElementById('petModalCoins').textContent = state.totalCoins;
+  document.getElementById('petModalXP').textContent = state.xp;
+  document.getElementById('petModalMissions').textContent = state.totalMissions;
+  const prevXP = state.level > 0 ? STAGES[state.level-1].xpNeeded : 0;
+  const needed = STAGES[state.level].xpNeeded;
+  const prog = state.level >= STAGES.length-1 ? 100 : Math.min(100,((state.xp-prevXP)/(needed-prevXP))*100);
+  document.getElementById('petModalXpBar').style.width = Math.max(0,prog)+'%';
+  document.getElementById('petModalXpNeeded').textContent = state.level >= STAGES.length-1 ? '¡Nivel máximo alcanzado! 🏆' : `${state.xp} / ${needed} XP`;
+}
+
+// ===================== MODALS =====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); document.getElementById('tab-home').classList.add('active'); }
+function closeAllModals() { document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open')); }
+
+function openGame(type) {
+  closeModal('gamesModal');
+  if(type==='snake') { openModal('snakeModal'); setTimeout(startSnake,100); }
+  else if(type==='tap') { openModal('tapModal'); }
+  else if(type==='quiz') { openModal('quizModal'); startQuiz(); }
+  else if(type==='bucket') { openModal('bucketModal'); setTimeout(startBucket,100); }
+}
+
+// ===================== NOTIFICATIONS =====================
+function showNotif(msg) {
+  const n = document.createElement('div');
+  n.className = 'notif';
+  n.textContent = msg;
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(), 3200);
+}
+
+// ===================== EVOLUTION =====================
+function showEvolution() {
+  const evo = document.getElementById('evoOverlay');
+  const stage = STAGES[state.level];
+  document.getElementById('evoEmoji').textContent = stage.emoji;
+  document.getElementById('evoStageName').textContent = stage.name;
+  evo.classList.add('show');
+  // particles
+  const p = document.getElementById('evoParticles');
+  p.innerHTML = '';
+  const colors = ['#ffd700','#ff6b35','#4ade80','#22d3ee','#a78bfa'];
+  for(let i=0;i<40;i++) {
+    const dot = document.createElement('div');
+    dot.className = 'particle';
+    dot.style.cssText = `left:50%;top:50%;background:${colors[i%colors.length]};--tx:${(Math.random()-0.5)*400}px;--ty:${(Math.random()-0.5)*400}px;animation-delay:${Math.random()*0.5}s;animation-duration:${1.5+Math.random()}s;`;
+    p.appendChild(dot);
+  }
+}
+function closeEvo() { document.getElementById('evoOverlay').classList.remove('show'); }
+
+// ===================== SNAKE GAME =====================
+let snake, snakeDir, snakeFood, snakeInterval, snakeRunning = false, snakeScoreVal = 0;
+const SNAKE_SIZE = 14, SNAKE_W = 20, SNAKE_H = 14;
+
+function startSnake() {
+  snakeRunning = true;
+  snake = [{x:10,y:7}];
+  snakeDir = {x:1,y:0};
+  snakeFood = randomSnakeFood();
+  snakeScoreVal = 0;
+  document.getElementById('snakeScore').textContent = 0;
+  if(snakeInterval) clearInterval(snakeInterval);
+  snakeInterval = setInterval(stepSnake, 130);
+}
+function stopSnake() { clearInterval(snakeInterval); snakeRunning = false; }
+function randomSnakeFood() { return {x:Math.floor(Math.random()*SNAKE_W), y:Math.floor(Math.random()*SNAKE_H)}; }
+function changeSnakeDir(dx, dy) { if(snakeRunning && !(dx===-snakeDir.x && dy===-snakeDir.y)) { snakeDir={x:dx,y:dy}; } }
+function stepSnake() {
+  const head = {x:snake[0].x+snakeDir.x, y:snake[0].y+snakeDir.y};
+  if(head.x<0||head.x>=SNAKE_W||head.y<0||head.y>=SNAKE_H||snake.some(s=>s.x===head.x&&s.y===head.y)) {
+    stopSnake();
+    const reward = Math.floor(snakeScoreVal * 8);
+    addCoins(reward);
+    addXP(snakeScoreVal * 5);
+    if(snakeScoreVal >= 5) completeMission('snake_win');
+    showNotif(`🐍 ¡Juego terminado! +${reward}🪙`);
+    renderMissionsSidebar();
+    return;
+  }
+  snake.unshift(head);
+  if(head.x===snakeFood.x && head.y===snakeFood.y) {
+    snakeScoreVal++;
+    document.getElementById('snakeScore').textContent = snakeScoreVal;
+    snakeFood = randomSnakeFood();
+  } else { snake.pop(); }
+  drawSnake();
+}
+function drawSnake() {
+  const canvas = document.getElementById('snakeCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0a1a0a';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // grid dots
+  ctx.fillStyle = 'rgba(74,222,128,0.05)';
+  for(let x=0;x<SNAKE_W;x++) for(let y=0;y<SNAKE_H;y++) { ctx.fillRect(x*SNAKE_SIZE+6,y*SNAKE_SIZE+6,2,2); }
+  // food
+  ctx.font = '12px serif';
+  ctx.fillText('💧', snakeFood.x*SNAKE_SIZE+1, snakeFood.y*SNAKE_SIZE+12);
+  // snake
+  snake.forEach((s,i)=>{
+    ctx.fillStyle = i===0 ? '#22d3ee' : `rgba(74,222,128,${0.9-i*0.03})`;
+    ctx.beginPath();
+    ctx.roundRect(s.x*SNAKE_SIZE+1, s.y*SNAKE_SIZE+1, SNAKE_SIZE-2, SNAKE_SIZE-2, 3);
+    ctx.fill();
+  });
+}
+document.addEventListener('keydown', e => {
+  if(e.key==='ArrowLeft') changeSnakeDir(-1,0);
+  else if(e.key==='ArrowRight') changeSnakeDir(1,0);
+  else if(e.key==='ArrowUp') changeSnakeDir(0,-1);
+  else if(e.key==='ArrowDown') changeSnakeDir(0,1);
+});
+
+// ===================== TAP GAME =====================
+let tapGameRunning = false, tapGameScore = 0, tapTimeLeft = 30, tapInterval, tapDropInterval;
+function startTapGame() {
+  tapGameRunning = true;
+  tapGameScore = 0;
+  tapTimeLeft = 30;
+  document.getElementById('tapScore').textContent = 0;
+  document.getElementById('tapTimer').textContent = 30;
+  const area = document.getElementById('tapArea');
+  area.innerHTML = '';
+  if(tapInterval) clearInterval(tapInterval);
+  if(tapDropInterval) clearInterval(tapDropInterval);
+  tapDropInterval = setInterval(spawnDrop, 600);
+  tapInterval = setInterval(()=>{
+    tapTimeLeft--;
+    document.getElementById('tapTimer').textContent = tapTimeLeft;
+    if(tapTimeLeft <= 0) {
+      clearInterval(tapInterval);
+      clearInterval(tapDropInterval);
+      tapGameRunning = false;
+      const reward = Math.floor(tapGameScore * 4);
+      addCoins(reward);
+      addXP(tapGameScore * 3);
+      if(tapGameScore >= 10) completeMission('tap_game');
+      renderMissionsSidebar();
+      showNotif(`💧 ¡Tiempo! Atrapaste ${tapGameScore} gotas! +${reward}🪙`);
+    }
+  }, 1000);
+}
+function stopTapGame() { clearInterval(tapInterval); clearInterval(tapDropInterval); tapGameRunning = false; }
+function spawnDrop() {
+  if(!tapGameRunning) return;
+  const area = document.getElementById('tapArea');
+  const drop = document.createElement('div');
+  drop.className = 'water-drop';
+  drop.textContent = ['💧','🌊','💦'][Math.floor(Math.random()*3)];
+  drop.style.left = Math.random()*240 + 'px';
+  drop.style.top = Math.random()*150 + 'px';
+  drop.onclick = (e) => {
+    e.stopPropagation();
+    if(!tapGameRunning) return;
+    tapGameScore++;
+    document.getElementById('tapScore').textContent = tapGameScore;
+    drop.style.transform = 'scale(2)';
+    drop.style.opacity = '0';
+    setTimeout(()=>drop.remove(), 200);
+  };
+  area.appendChild(drop);
+  setTimeout(()=>{ if(drop.parentNode) drop.remove(); }, 2500);
+}
+
+// ===================== QUIZ =====================
+let quizIndex = 0, quizCorrect = 0, quizUsed = [];
+function startQuiz() {
+  quizIndex = 0; quizCorrect = 0; quizUsed = [];
+  showQuizQuestion();
+}
+function showQuizQuestion() {
+  let available = QUIZ_QUESTIONS.filter((_,i)=>!quizUsed.includes(i));
+  if(available.length === 0 || quizIndex >= 5) { endQuiz(); return; }
+  let idx;
+  do { idx = Math.floor(Math.random()*QUIZ_QUESTIONS.length); } while(quizUsed.includes(idx));
+  quizUsed.push(idx);
+  const q = QUIZ_QUESTIONS[idx];
+  const content = document.getElementById('quizContent');
+  content.innerHTML = `
+    <div style="text-align:center;color:rgba(255,255,255,0.5);font-size:0.8rem;margin-bottom:12px;">Pregunta ${quizIndex+1} de 5 · ✅ ${quizCorrect} correctas</div>
+    <div class="quiz-question">💧 ${q.q}</div>
+    ${q.opts.map((o,i)=>`<div class="quiz-option" onclick="answerQuiz(${idx},${i},this)">${o}</div>`).join('')}
+  `;
+}
+function answerQuiz(qIdx, chosen, el) {
+  const q = QUIZ_QUESTIONS[qIdx];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.onclick=null);
+  if(chosen === q.ans) {
+    el.classList.add('correct');
+    quizCorrect++;
+    addCoins(15); addXP(10);
+    showNotif('✅ ¡Correcto! +15🪙');
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-option')[q.ans].classList.add('correct');
+    showNotif('❌ Incorrecto');
+  }
+  quizIndex++;
+  setTimeout(()=>showQuizQuestion(), 1200);
+}
+function endQuiz() {
+  const content = document.getElementById('quizContent');
+  const reward = quizCorrect * 15;
+  if(quizCorrect >= 3) { completeMission('quiz_win'); renderMissionsSidebar(); }
+  content.innerHTML = `
+    <div style="text-align:center;padding:20px;">
+      <div style="font-size:3rem;margin-bottom:10px;">${quizCorrect>=4?'🏆':quizCorrect>=2?'⭐':'💧'}</div>
+      <div style="font-family:'Righteous',cursive;font-size:1.3rem;color:var(--sun);margin-bottom:8px;">${quizCorrect}/5 respuestas</div>
+      <div style="color:rgba(255,255,255,0.6);margin-bottom:16px;">+${reward}🪙 ganados</div>
+      <button class="btn-primary" onclick="startQuiz()">Jugar de nuevo</button>
+    </div>`;
+}
+
+// ===================== BUCKET GAME =====================
+let bucketRunning = false, bucketScore = 0, bucketTimeLeft = 20, bucketInterval, bucketDrops = [], bucketX = 100, bucketAnimFrame;
+function startBucket() {
+  bucketRunning = true; bucketScore = 0; bucketTimeLeft = 20; bucketDrops = []; bucketX = 100;
+  document.getElementById('bucketScore').textContent = 0;
+  document.getElementById('bucketTimer').textContent = 20;
+  if(bucketInterval) clearInterval(bucketInterval);
+  bucketInterval = setInterval(()=>{
+    if(!bucketRunning) return;
+    bucketTimeLeft--;
+    document.getElementById('bucketTimer').textContent = bucketTimeLeft;
+    if(Math.random() < 0.5) bucketDrops.push({x:Math.random()*250, y:0, speed:1.5+Math.random()*2});
+    if(bucketTimeLeft<=0) {
+      bucketRunning = false;
+      clearInterval(bucketInterval);
+      cancelAnimationFrame(bucketAnimFrame);
+      const reward = bucketScore * 5;
+      addCoins(reward);
+      addXP(bucketScore * 4);
+      showNotif(`🪣 ¡Recogiste ${bucketScore}% de agua! +${reward}🪙`);
+    }
+  }, 1000);
+  drawBucket();
+  const canvas = document.getElementById('bucketCanvas');
+  canvas.onmousemove = e => { const r=canvas.getBoundingClientRect(); bucketX=e.clientX-r.left-30; };
+  canvas.ontouchmove = e => { e.preventDefault(); const r=canvas.getBoundingClientRect(); bucketX=e.touches[0].clientX-r.left-30; };
+}
+function stopBucket() { bucketRunning = false; clearInterval(bucketInterval); cancelAnimationFrame(bucketAnimFrame); }
+function drawBucket() {
+  const canvas = document.getElementById('bucketCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0a1020';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // rain bg
+  ctx.strokeStyle = 'rgba(100,180,255,0.2)';
+  for(let i=0;i<8;i++) { ctx.beginPath(); ctx.moveTo(Math.random()*280,0); ctx.lineTo(Math.random()*280,220); ctx.stroke(); }
+  // drops
+  bucketDrops = bucketDrops.filter(d=>{
+    d.y += d.speed;
+    if(d.y > 220) return false;
+    // check catch
+    if(d.y > 180 && d.x > bucketX-5 && d.x < bucketX+65) {
+      bucketScore = Math.min(100, bucketScore+2);
+      document.getElementById('bucketScore').textContent = bucketScore;
+      return false;
+    }
+    ctx.font = '16px serif';
+    ctx.fillText('💧', d.x, d.y);
+    return true;
+  });
+  // bucket
+  ctx.fillStyle = '#4a7c9a';
+  ctx.beginPath();
+  ctx.moveTo(bucketX, 185);
+  ctx.lineTo(bucketX+10, 215);
+  ctx.lineTo(bucketX+50, 215);
+  ctx.lineTo(bucketX+60, 185);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5a9cba';
+  ctx.fillRect(bucketX, 183, 60, 6);
+  // water in bucket
+  const waterH = bucketScore * 0.3;
+  ctx.fillStyle = 'rgba(100,180,255,0.5)';
+  ctx.fillRect(bucketX+10, 215-waterH, 40, waterH);
+  if(bucketRunning) bucketAnimFrame = requestAnimationFrame(drawBucket);
+}
+
+// ===================== INITIAL SETUP =====================
+document.getElementById('petNameInput').addEventListener('keydown', e => { if(e.key==='Enter') startGame(); });
+</script>
+</body>
+</html>
